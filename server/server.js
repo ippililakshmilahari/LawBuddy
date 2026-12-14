@@ -6,7 +6,7 @@ require("dotenv").config();
 const { GoogleGenAI } = require("@google/genai");
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 // Middleware
 app.use(cors());
@@ -178,7 +178,7 @@ confident-sounding answer.
 });
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`LawBuddy AI server running on port ${PORT}`);
   console.log(`ACTIVE GEMINI MODEL: ${MODEL_NAME}`);
   console.log("LEGAL SOURCE VERIFICATION: NOT YET CONNECTED");
