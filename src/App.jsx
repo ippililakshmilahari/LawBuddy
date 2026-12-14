@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { auth } from "./firebase";
+import { auth, db } from "./firebase";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -10,6 +10,15 @@ import {
   sendEmailVerification,
   updateProfile,
 } from "firebase/auth";
+
+import {
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp,
+} from "firebase/firestore";
+
+import LegalQueries from "./LegalQueries";
 import "./App.css";
 
 const categories = [
@@ -84,13 +93,10 @@ function AuthPage({
     }
 
     setMessage("");
-    
+
     try {
       await sendPasswordResetEmail(auth, email.trim());
-
-      setMessage(
-        "Password reset link sent. Please check your email."
-      );
+      setMessage("Password reset link sent. Please check your email.");
     } catch (error) {
       setMessage(error.message);
     }
@@ -214,17 +220,33 @@ function AuthPage({
 function App() {
   const [page, setPage] = useState("home");
   const [selected, setSelected] = useState(null);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+
   const [message, setMessage] = useState("");
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // Restore the Firebase login session and listen for authentication changes
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
+      setProfile(null);
+
+      if (currentUser) {
+        try {
+          const userRef = doc(db, "users", currentUser.uid);
+          const userSnap = await getDoc(userRef);
+
+          if (userSnap.exists()) {
+            setProfile(userSnap.data());
+          }
+        } catch (error) {
+          console.error("Unable to load profile:", error);
+        }
+      }
     });
 
     return () => unsubscribe();
@@ -254,42 +276,86 @@ function App() {
           password
         );
 
-        if (name.trim()) {
+        const userName = name.trim();
+
+        if (userName) {
           await updateProfile(credential.user, {
-            displayName: name.trim(), 
+            displayName: userName,
           });
         }
 
+        await setDoc(doc(db, "users", credential.user.uid), {
+          uid: credential.user.uid,
+          name: userName,
+          email: email.trim(),
+          createdAt: serverTimestamp(),
+          emailVerified: false,
+        });
+
         await sendEmailVerification(credential.user);
+        await signOut(auth);
 
-setMessage("Account created! Please check your email and verify it.");
-goTo("login");
+        setUser(null);
+        setProfile(null);
+        setPassword("");
+
+        goTo("login");
+
+        setMessage(
+          "Account created! Please check your email and verify it before logging in."
+        );
       } else {
-        
-const credential = await signInWithEmailAndPassword(
-  auth,
-  email.trim(),
-  password
-);
+        const credential = await signInWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password
+        );
 
-await credential.user.reload();
+        await credential.user.reload();
 
-if (!credential.user.emailVerified) {
-  await signOut(auth);
-  setUser(null);
-  setMessage(
-    "Please verify your email before logging in. Check your inbox."
-  );
-  return;
-}
+        if (!credential.user.emailVerified) {
+          await signOut(auth);
+          setUser(null);
+          setProfile(null);
 
-setUser(credential.user);
-setMessage("Login successful!");
-goTo("dashboard");
+          setMessage(
+            "Please verify your email before logging in. Check your inbox."
+          );
 
+          return;
+        }
+
+        setUser(credential.user);
+
+        await setDoc(
+          doc(db, "users", credential.user.uid),
+          {
+            uid: credential.user.uid,
+            name: credential.user.displayName || "",
+            email: credential.user.email,
+            emailVerified: true,
+            lastLoginAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+
+        const userSnap = await getDoc(
+          doc(db, "users", credential.user.uid)
+        );
+
+        if (userSnap.exists()) {
+          setProfile(userSnap.data());
+        }
+
+        setMessage("Login successful!");
+        goTo("dashboard");
       }
     } catch (error) {
-      setMessage(error.message || "Something went wrong. Please try again.");
+      console.error("Authentication error:", error);
+
+      setMessage(
+        error.message || "Something went wrong. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -300,17 +366,20 @@ goTo("dashboard");
 
     try {
       await signOut(auth);
-    } catch (error) {
-      setLoading(false);
-      setMessage(error.message || "Unable to log out. Please try again.");
-      return;
-    }
 
-    setLoading(false);
-    setUser(null);
-    setEmail("");
-    setPassword("");
-    goTo("home");
+      setUser(null);
+      setProfile(null);
+      setEmail("");
+      setPassword("");
+
+      goTo("home");
+    } catch (error) {
+      setMessage(
+        error.message || "Unable to log out. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   function Header() {
@@ -334,19 +403,28 @@ goTo("dashboard");
         <div className="nav-actions">
           {user ? (
             <>
-              <button className="login-button" onClick={() => goTo("dashboard")}>
+              <button
+                className="login-button"
+                onClick={() => goTo("dashboard")}
+              >
                 Dashboard
               </button>
-              <button className="login-button" onClick={handleLogout} disabled={loading}>
+
+              <button
+                className="login-button"
+                onClick={handleLogout}
+                disabled={loading}
+              >
                 {loading ? "Please wait..." : "Logout"}
               </button>
             </>
           ) : (
-            <>
-              <button className="login-button" onClick={() => goTo("login")}>
-                Login
-              </button>
-            </>
+            <button
+              className="login-button"
+              onClick={() => goTo("login")}
+            >
+              Login
+            </button>
           )}
         </div>
       </header>
@@ -360,6 +438,7 @@ goTo("dashboard");
           <h2>⚖ LawBuddy</h2>
           <p>Know the Rules Before You Break Them.</p>
         </div>
+
         <p>Simple legal information for everyday life in India.</p>
         <p>© 2026 LawBuddy</p>
       </footer>
@@ -377,10 +456,11 @@ goTo("dashboard");
             src={category.image}
             alt={category.title}
             loading="lazy"
-            onError={(e) => {
-              e.currentTarget.style.visibility = "hidden";
+            onError={(event) => {
+              event.currentTarget.style.visibility = "hidden";
             }}
           />
+
           <span className="card-icon">{category.icon}</span>
         </div>
 
@@ -442,7 +522,10 @@ goTo("dashboard");
                 <p>Choose a category to explore your legal questions.</p>
               </div>
 
-              <button className="outline-button" onClick={() => goTo("explore")}>
+              <button
+                className="outline-button"
+                onClick={() => goTo("explore")}
+              >
                 View All Categories →
               </button>
             </div>
@@ -464,11 +547,13 @@ goTo("dashboard");
                 <h3>Find Your Problem</h3>
                 <p>Choose your everyday legal situation.</p>
               </div>
+
               <div className="step">
                 <span>02</span>
                 <h3>Understand the Rules</h3>
                 <p>Learn about relevant laws and rights.</p>
               </div>
+
               <div className="step">
                 <span>03</span>
                 <h3>Take the Right Action</h3>
@@ -479,6 +564,7 @@ goTo("dashboard");
 
           <section className="trust-section">
             <span className="trust-icon">✓</span>
+
             <div>
               <h3>Reliable Legal Information Matters</h3>
               <p>
@@ -498,18 +584,22 @@ goTo("dashboard");
     return (
       <>
         <Header />
+
         <main className="inner-page">
           <span className="section-label">LAWBUDDY SERVICES</span>
           <h1>Explore Legal Categories</h1>
+
           <p className="page-description">
             Select a category to understand your rights and available procedures.
           </p>
+
           <div className="category-grid">
             {categories.map((category) => (
               <CategoryCard key={category.id} category={category} />
             ))}
           </div>
         </main>
+
         <Footer />
       </>
     );
@@ -521,8 +611,12 @@ goTo("dashboard");
     return (
       <>
         <Header />
+
         <main className="inner-page">
-          <button className="back-button" onClick={() => goTo("explore")}>
+          <button
+            className="back-button"
+            onClick={() => goTo("explore")}
+          >
             ← Back to Categories
           </button>
 
@@ -532,6 +626,7 @@ goTo("dashboard");
               <h1>{selected.title}</h1>
               <p>{selected.description}</p>
             </div>
+
             <span className="detail-icon">{selected.icon}</span>
           </section>
 
@@ -542,20 +637,26 @@ goTo("dashboard");
               <button
                 className="topic-card"
                 key={topic}
-                onClick={() =>
-                  setMessage(
-                    "This assistance feature will be connected in the next development phase."
-                  )
-                }
+                onClick={() => {
+                  if (!user) {
+                    setMessage("Please log in to submit a legal query.");
+                    goTo("login");
+                    return;
+                  }
+
+                 setSelected({
+  category: selected.title,
+  topic: topic,
+});
+goTo("queries");
+                }}
               >
                 <span>⚖</span>
                 <strong>{topic}</strong>
-                <small>View guidance →</small>
+                <small>Submit a legal query →</small>
               </button>
             ))}
           </div>
-
-          {message && <p className="message">{message}</p>}
 
           <div className="legal-notice">
             <strong>Important</strong>
@@ -565,6 +666,7 @@ goTo("dashboard");
             </p>
           </div>
         </main>
+
         <Footer />
       </>
     );
@@ -574,12 +676,22 @@ goTo("dashboard");
     return (
       <>
         <Header />
+
         <main className="inner-page">
           <span className="section-label">PERSONAL SPACE</span>
+
           <h1>My Dashboard</h1>
+
           <p className="page-description">
-            Welcome, {user?.displayName || user?.email || "User"}!
+            Welcome, {profile?.name || user?.displayName || user?.email || "User"}!
           </p>
+
+          <button
+            className="submit-button"
+            onClick={() => goTo("queries")}
+          >
+            My Legal Queries →
+          </button>
 
           <div className="dashboard-grid">
             {["Saved Cases", "Legal Reports", "Documents", "Legal Updates"].map(
@@ -594,13 +706,43 @@ goTo("dashboard");
           </div>
 
           <div className="legal-notice">
-            <strong>Welcome to LawBuddy</strong>
-            <p>
-              Your account is connected. Saved cases and reports will be
-              available as those features are developed.
-            </p>
+            <strong>My Profile</strong>
+
+            {profile ? (
+              <>
+                <p>
+                  <strong>Full Name:</strong>{" "}
+                  {profile.name || "Not available"}
+                </p>
+
+                <p>
+                  <strong>Email:</strong>{" "}
+                  {profile.email || user?.email || "Not available"}
+                </p>
+
+                <p>
+                  <strong>User ID:</strong>{" "}
+                  {user?.uid || "Not available"}
+                </p>
+
+                <p>
+                  <strong>Email Verified:</strong>{" "}
+                  {user?.emailVerified ? "Yes" : "No"}
+                </p>
+
+                <p>
+                  <strong>Account Created:</strong>{" "}
+                  {profile.createdAt?.toDate
+                    ? profile.createdAt.toDate().toLocaleDateString()
+                    : "Not available"}
+                </p>
+              </>
+            ) : (
+              <p>Loading your profile information...</p>
+            )}
           </div>
         </main>
+
         <Footer />
       </>
     );
@@ -610,76 +752,119 @@ goTo("dashboard");
     return (
       <>
         <Header />
+
         <main className="inner-page information-page">
           <span className="section-label">LAWBUDDY</span>
           <h1>{title}</h1>
+
           <p className="page-description">{description}</p>
-          <button className="submit-button" onClick={() => goTo("explore")}>
+
+          <button
+            className="submit-button"
+            onClick={() => goTo("explore")}
+          >
             Explore Categories →
           </button>
         </main>
+
         <Footer />
       </>
     );
   }
 
+  if (page === "login") {
+    return (
+      <AuthPage
+        email={email}
+        setEmail={setEmail}
+        password={password}
+        setPassword={setPassword}
+        name={name}
+        setName={setName}
+        message={message}
+        setMessage={setMessage}
+        loading={loading}
+        handleAuth={handleAuth}
+        goTo={goTo}
+      />
+    );
+  }
 
-if (page === "login") {
-  return (
-    <AuthPage
-      email={email}
-      setEmail={setEmail}
-      password={password}
-      setPassword={setPassword}
-      name={name}
-      setName={setName}
-      message={message}
-      setMessage={setMessage}
-      loading={loading}
-      handleAuth={handleAuth}
-      goTo={goTo}
-    />
-  );
-}
+  if (page === "register") {
+    return (
+      <AuthPage
+        register={true}
+        email={email}
+        setEmail={setEmail}
+        password={password}
+        setPassword={setPassword}
+        name={name}
+        setName={setName}
+        message={message}
+        setMessage={setMessage}
+        loading={loading}
+        handleAuth={handleAuth}
+        goTo={goTo}
+      />
+    );
+  }
 
-if (page === "register") {
-  return (
-    <AuthPage
-      register={true}
-      email={email}
-      setEmail={setEmail}
-      password={password}
-      setPassword={setPassword}
-      name={name}
-      setName={setName}
-      message={message}
-      setMessage={setMessage}
-      loading={loading}
-      handleAuth={handleAuth}
-      goTo={goTo}
-    />
-  );
-}
+  if (page === "dashboard") {
+    return user ? (
+      <DashboardPage />
+    ) : (
+      <AuthPage
+        email={email}
+        setEmail={setEmail}
+        password={password}
+        setPassword={setPassword}
+        name={name}
+        setName={setName}
+        message={message}
+        setMessage={setMessage}
+        loading={loading}
+        handleAuth={handleAuth}
+        goTo={goTo}
+      />
+    );
+  }
 
-if (page === "dashboard") {
-  return user ? <DashboardPage /> : (
-    <AuthPage
-      email={email}
-      setEmail={setEmail}
-      password={password}
-      setPassword={setPassword}
-      name={name}
-      setName={setName}
-      message={message}
-      setMessage={setMessage}
-      loading={loading}
-      handleAuth={handleAuth}
-      goTo={goTo}
-    />
-  );
-}
+  if (page === "queries") {
+    return user ? (
+      <>
+        <Header />
+        <main className="inner-page">
+          <button
+            className="back-button"
+            onClick={() => goTo("dashboard")}
+          >
+            ← Back to Dashboard
+          </button>
 
-
+          <LegalQueries
+  selectedCategory={selected?.category || ""}
+  selectedTopic={selected?.topic || ""}
+  goTo={goTo}
+/>
+        </main>
+        <Footer />
+      </>
+    ) : (
+      <AuthPage
+        email={email}
+        setEmail={setEmail}
+        password={password}
+        setPassword={setPassword}
+        name={name}
+        setName={setName}
+        message={message}
+        setMessage={setMessage}
+        loading={loading}
+        handleAuth={handleAuth}
+        goTo={goTo}
+      />
+    );
+  }
 
   if (page === "explore") return <ExplorePage />;
   if (page === "category") return <CategoryPage />;

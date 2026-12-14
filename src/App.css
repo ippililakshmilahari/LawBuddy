@@ -905,3 +905,407 @@ button:focus-visible, input:focus-visible {
     font-size: 10px;
   }
 }
+/* ===================================
+   LAWBUDDY - MY LEGAL QUERIES ONLY
+=================================== */
+
+.legal-queries {
+  width: min(1050px, 92%);
+  margin: 40px auto;
+  padding: 30px 0 60px;
+  color: #102747;
+}
+
+.lq-header {
+  margin: 25px 0;
+}
+
+.lq-label {
+  display: block;
+  color: #ad7d1c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.lq-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  color: #092951;
+}
+
+.lq-header p,
+.lq-form-heading p {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 8px;
+}
+
+.lq-form {
+  background: white;
+  border: 1px solid #e0e7f0;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 8px 25px #0b284012;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lq-form-heading {
+  margin-bottom: 10px;
+}
+
+.lq-form-heading h3,
+.lq-history-heading h3 {
+  font-size: 21px;
+  color: #092951;
+}
+
+.lq-form label {
+  color: #233c5c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lq-form select,
+.lq-form textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d8e1ed;
+  border-radius: 9px;
+  background: #fbfcfe;
+  color: #102747;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.lq-form select:focus,
+.lq-form textarea:focus {
+  border-color: #1b5a9f;
+  box-shadow: 0 0 0 3px #1b5a9f18;
+}
+
+.lq-form textarea {
+  resize: vertical;
+  min-height: 150px;
+  line-height: 1.7;
+}
+
+.lq-selected {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  border: 1px solid #e8d7a9;
+  border-radius: 10px;
+  background: #fffaf0;
+}
+
+.lq-selected div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lq-selected small {
+  font-size: 9px;
+  color: #98711f;
+  font-weight: 800;
+}
+
+.lq-selected strong {
+  font-size: 12px;
+  color: #092951;
+}
+
+.lq-selected button {
+  border: 1px solid #d8c28b;
+  border-radius: 7px;
+  padding: 9px;
+  background: white;
+  color: #76551b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lq-submit {
+  min-height: 50px;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 9px;
+  background: #092e5b;
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.lq-submit:hover {
+  background: #d5a32d;
+  color: #102747;
+  transform: translateY(-2px);
+}
+
+.lq-submit:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.lq-message {
+  margin: 18px 0;
+  padding: 14px;
+  background: #fff2d5;
+  border-radius: 9px;
+  color: #745319;
+  font-size: 13px;
+}
+
+.lq-history {
+  margin-top: 50px;
+}
+
+.lq-history-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 15px;
+}
+
+.lq-count {
+  padding: 8px 13px;
+  border-radius: 20px;
+  background: #eaf0f8;
+  color: #092951;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lq-empty {
+  padding: 40px 20px;
+  text-align: center;
+  background: white;
+  border: 1px dashed #cbd7e6;
+  border-radius: 13px;
+}
+
+.lq-empty p {
+  margin-top: 8px;
+  color: #718096;
+  font-size: 13px;
+}
+
+.lq-card {
+  margin-bottom: 17px;
+  padding: 23px;
+  background: white;
+  border: 1px solid #e0e7f0;
+  border-radius: 13px;
+  box-shadow: 0 5px 15px #0b28400c;
+}
+
+.lq-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.lq-card-top h4 {
+  color: #092951;
+  font-size: 17px;
+}
+
+.lq-status {
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #e6f5ec;
+  color: #237448;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.lq-question {
+  margin-top: 18px;
+  color: #53647a;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.lq-view {
+  margin-top: 18px;
+  padding: 10px 15px;
+  border: 1px solid #d8e1ed;
+  border-radius: 8px;
+  background: #f4f7fc;
+  color: #092951;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.lq-view:hover {
+  background: #092951;
+  color: white;
+}
+
+.lq-answer {
+  margin-top: 20px;
+  padding: 22px;
+  background: #f7f9fc;
+  border-radius: 11px;
+  border-left: 4px solid #d5a32d;
+}
+
+.lq-answer h4 {
+  color: #092951;
+  margin-bottom: 15px;
+}
+
+.lq-answer-text {
+  color: #253c57;
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lq-disclaimer {
+  margin-top: 20px;
+  padding: 15px;
+  background: #fff6e4;
+  border: 1px solid #ead9b1;
+  border-radius: 9px;
+  color: #76551b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.lq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.lq-actions button {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 7px;
+  background: #092e5b;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lq-actions button:hover {
+  background: #d5a32d;
+  color: #102747;
+}
+
+@media (max-width: 600px) {
+  .legal-queries {
+    width: 92%;
+    margin-top: 20px;
+  }
+
+  .lq-form {
+    padding: 19px;
+  }
+
+  .lq-selected {
+    grid-template-columns: 1fr;
+  }
+
+  .lq-history-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .lq-card {
+    padding: 17px;
+  }
+
+  .lq-answer {
+    padding: 15px;
+  }
+
+  .lq-card-top {
+    flex-direction: column;
+  }
+}
+/* LawBuddy formatted AI response */
+
+.lq-answer-text {
+  line-height: 1.8;
+  color: #263b55;
+  overflow-wrap: anywhere;
+}
+
+.lq-answer-text h1,
+.lq-answer-text h2,
+.lq-answer-text h3,
+.lq-answer-text h4 {
+  color: #102747;
+  margin: 20px 0 10px;
+}
+
+.lq-answer-text p {
+  margin-bottom: 13px;
+}
+
+.lq-answer-text ul,
+.lq-answer-text ol {
+  padding-left: 25px;
+  margin-bottom: 16px;
+}
+
+.lq-answer-text li {
+  margin-bottom: 8px;
+}
+
+.lq-answer-text a {
+  color: #1769c2;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.lq-answer-text a:hover {
+  color: #0b4385;
+}
+
+.lq-answer-text table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 15px 0;
+}
+
+.lq-answer-text th,
+.lq-answer-text td {
+  border: 1px solid #dce4ef;
+  padding: 10px;
+  text-align: left;
+}
+
+.lq-verification {
+  background: #f0f5fb;
+  border: 1px solid #dce6f2;
+  border-radius: 12px;
+  padding: 17px;
+  margin: 20px 0;
+  line-height: 1.7;
+}
+
+.lq-verification h4 {
+  color: #102747;
+  margin-bottom: 10px;
+}
+
+.lq-verification p {
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
