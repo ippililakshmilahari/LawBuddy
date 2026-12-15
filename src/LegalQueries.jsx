@@ -131,7 +131,7 @@ function LegalQueries({
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/legal-guidance",
+        "https://lawbuddy-aqwj.onrender.com/api/legal-guidance",
         {
           method: "POST",
           headers: {
