@@ -1309,3 +1309,30 @@ button:focus-visible, input:focus-visible {
   margin-bottom: 7px;
   overflow-wrap: anywhere;
 }
+.auth-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 20px 0;
+  color: #888;
+}
+
+.google-login-button {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+  color: #222;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.google-login-button:hover {
+  background: #f5f5f5;
+}
