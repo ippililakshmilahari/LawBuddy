@@ -27,6 +27,8 @@ import {
 import LegalQueries from "./LegalQueries";
 import "./App.css";
 
+// ================= CATEGORIES =================
+
 const categories = [
   {
     id: "traffic",
@@ -114,7 +116,8 @@ const categories = [
   },
 ];
 
-// Authentication page
+// ================= AUTH PAGE =================
+
 function AuthPage({
   register,
   email,
@@ -156,13 +159,16 @@ function AuthPage({
       <div className="auth-card">
         <div className="auth-left">
           <div className="auth-logo">⚖</div>
-          <h1>Law<span>Buddy</span></h1>
+          <h1>
+            Law<span>Buddy</span>
+          </h1>
           <p>Know the Rules Before You Break Them.</p>
           <div className="auth-decoration">⚖</div>
         </div>
 
         <div className="auth-right">
           <h2>{register ? "Create Account" : "Welcome Back!"}</h2>
+
           <p>
             {register
               ? "Create your LawBuddy account."
@@ -176,7 +182,7 @@ function AuthPage({
                 <input
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(event) => setName(event.target.value)}
                   placeholder="Enter your full name"
                   required
                 />
@@ -187,7 +193,7 @@ function AuthPage({
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               placeholder="Enter your email"
               required
             />
@@ -196,7 +202,7 @@ function AuthPage({
             <input
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(event) => setPassword(event.target.value)}
               placeholder="Enter your password"
               minLength={6}
               required
@@ -226,10 +232,22 @@ function AuthPage({
                 disabled={loading}
               >
                 <svg viewBox="0 0 48 48" width="21" height="21">
-                  <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"/>
-                  <path fill="#34A853" d="M24 44c5.4 0 10-1.8 13.4-4.9l-6.7-5.1c-1.8 1.2-4 1.9-6.7 1.9-5.2 0-9.7-3.5-11.3-8.2H5.8v5.3A20 20 0 0 0 24 44Z"/>
-                  <path fill="#FBBC05" d="M12.7 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 17.9l6.9-5.2Z"/>
-                  <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3l5.8-5.8C34.1 6 29.4 4 24 4A20 20 0 0 0 5.8 15l6.9 5.3c1.6-4.7 6.1-8.2 11.3-8.2Z"/>
+                  <path
+                    fill="#4285F4"
+                    d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M24 44c5.4 0 10-1.8 13.4-4.9l-6.7-5.1c-1.8 1.2-4 1.9-6.7 1.9-5.2 0-9.7-3.5-11.3-8.2H5.8v5.3A20 20 0 0 0 24 44Z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M12.7 27.7a12 12 0 0 1 0-7.4V15H5.8a20 20 0 0 0 0 17.9l6.9-5.2Z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M24 12.1c3 0 5.7 1 7.8 3l5.8-5.8C34.1 6 29.4 4 24 4A20 20 0 0 0 5.8 15l6.9 5.3c1.6-4.7 6.1-8.2 11.3-8.2Z"
+                  />
                 </svg>
                 Continue with Google
               </button>
@@ -272,34 +290,8 @@ function AuthPage({
   );
 }
 
-// Legal Queries page is outside App to keep component identity stable
-function QueriesPage({ selected, selectedTopic, goTo }) {
-  return (
-    <>
-      <Header goTo={goTo} />
+// ================= HEADER =================
 
-      <main className="inner-page">
-        <button
-          type="button"
-          className="back-button"
-          onClick={() => goTo("category")}
-        >
-          ← Back to Topics
-        </button>
-
-        <LegalQueries
-          selectedCategory={selected?.title || ""}
-          selectedTopic={selectedTopic}
-          goTo={goTo}
-        />
-      </main>
-
-      <Footer />
-    </>
-  );
-}
-
-// Header
 function Header({ goTo, user, handleLogout, loading }) {
   return (
     <header className="navbar">
@@ -310,7 +302,9 @@ function Header({ goTo, user, handleLogout, loading }) {
       >
         <span className="brand-symbol">⚖</span>
         <span>
-          <strong>Law<span>Buddy</span></strong>
+          <strong>
+            Law<span>Buddy</span>
+          </strong>
           <small>Know the Rules Before You Break Them.</small>
         </span>
       </button>
@@ -331,12 +325,13 @@ function Header({ goTo, user, handleLogout, loading }) {
             >
               Dashboard
             </button>
+
             <button
               className="login-button"
               onClick={handleLogout}
               disabled={loading}
             >
-              Logout
+              {loading ? "Please wait..." : "Logout"}
             </button>
           </>
         ) : (
@@ -352,7 +347,8 @@ function Header({ goTo, user, handleLogout, loading }) {
   );
 }
 
-// Footer
+// ================= FOOTER =================
+
 function Footer() {
   return (
     <footer className="footer">
@@ -360,13 +356,15 @@ function Footer() {
         <h2>⚖ LawBuddy</h2>
         <p>Know the Rules Before You Break Them.</p>
       </div>
+
       <p>Simple legal information for everyday life in India.</p>
       <p>© 2026 LawBuddy</p>
     </footer>
   );
 }
 
-// Category card
+// ================= CATEGORY CARD =================
+
 function CategoryCard({ category, openCategory }) {
   return (
     <button
@@ -392,6 +390,36 @@ function CategoryCard({ category, openCategory }) {
   );
 }
 
+// ================= LEGAL QUERIES PAGE =================
+
+function QueriesPage({ selected, selectedTopic, goTo, headerProps }) {
+  return (
+    <>
+      <Header {...headerProps} />
+
+      <main className="inner-page">
+        <button
+          type="button"
+          className="back-button"
+          onClick={() => goTo("category")}
+        >
+          ← Back to Topics
+        </button>
+
+        <LegalQueries
+          selectedCategory={selected?.title || ""}
+          selectedTopic={selectedTopic}
+          goTo={goTo}
+        />
+      </main>
+
+      <Footer />
+    </>
+  );
+}
+
+// ================= MAIN APP =================
+
 function App() {
   const [page, setPage] = useState("home");
   const [selected, setSelected] = useState(null);
@@ -403,11 +431,13 @@ function App() {
   const [message, setMessage] = useState("");
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [dashboardCounts, setDashboardCounts] = useState({
-  savedCases: 0,
-  legalReports: 0,
-});
 
+  const [dashboardCounts, setDashboardCounts] = useState({
+    savedCases: 0,
+    legalReports: 0,
+  });
+
+  // Listen for Firebase authentication changes
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
@@ -415,44 +445,49 @@ function App() {
 
     return () => unsubscribe();
   }, []);
+
+  // Live Firestore dashboard counts
   useEffect(() => {
-  if (!user) {
-    setDashboardCounts({
-      savedCases: 0,
-      legalReports: 0,
-    });
-    return;
-  }
-
-  const queriesRef = collection(db, "legalQueries");
-
-  const userQueries = query(
-    queriesRef,
-    where("userId", "==", user.uid)
-  );
-
-  const unsubscribe = onSnapshot(
-    userQueries,
-    (snapshot) => {
-      const questions = snapshot.docs.map((document) => document.data());
-
+    if (!user) {
       setDashboardCounts({
-        savedCases: questions.length,
-        legalReports: questions.filter(
-          (item) =>
-            typeof item.answer === "string" &&
-            item.answer.trim().length > 0
-        ).length,
+        savedCases: 0,
+        legalReports: 0,
       });
-    },
-    (error) => {
-      console.error("Dashboard loading error:", error);
+      return;
     }
-  );
 
-  return () => unsubscribe();
-}, [user]);
+    const queriesRef = collection(db, "legalQueries");
 
+    const userQueries = query(
+      queriesRef,
+      where("userId", "==", user.uid)
+    );
+
+    const unsubscribe = onSnapshot(
+      userQueries,
+      (snapshot) => {
+        const questions = snapshot.docs.map((document) =>
+          document.data()
+        );
+
+        setDashboardCounts({
+          savedCases: questions.length,
+          legalReports: questions.filter(
+            (item) =>
+              typeof item.answer === "string" &&
+              item.answer.trim().length > 0
+          ).length,
+        });
+      },
+      (error) => {
+        console.error("Dashboard loading error:", error);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user]);
+
+  // Page navigation
   function goTo(next) {
     setMessage("");
     setPage(next);
@@ -462,10 +497,10 @@ function App() {
   function openCategory(category) {
     setSelected(category);
     setSelectedTopic("");
-    setPage("category");
-    window.scrollTo(0, 0);
+    goTo("category");
   }
 
+  // Email registration and login
   async function handleAuth(event, register) {
     event.preventDefault();
     setLoading(true);
@@ -501,6 +536,7 @@ function App() {
         setUser(null);
         setPassword("");
         setPage("login");
+
         setMessage(
           "Account created! Please verify your email before logging in."
         );
@@ -516,7 +552,10 @@ function App() {
         if (!credential.user.emailVerified) {
           await signOut(auth);
           setUser(null);
-          setMessage("Please verify your email before logging in.");
+
+          setMessage(
+            "Please verify your email before logging in."
+          );
           return;
         }
 
@@ -544,17 +583,32 @@ function App() {
     }
   }
 
-  async function handleGoogleLogin() {
-    setLoading(true);
-    setMessage("");
+  // Google login
+  
+async function handleGoogleLogin() {
+  setLoading(true);
+  setMessage("");
 
+  try {
+    const provider = new GoogleAuthProvider();
+
+    provider.setCustomParameters({
+      prompt: "select_account",
+    });
+
+    provider.addScope("email");
+    provider.addScope("profile");
+
+    const result = await signInWithPopup(auth, provider);
+
+    const currentUser = result.user;
+
+    // Update the login state immediately
+    setUser(currentUser);
+    setPage("dashboard");
+
+    // Save user profile separately
     try {
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-
-      const result = await signInWithPopup(auth, provider);
-      const currentUser = result.user;
-
       await setDoc(
         doc(db, "users", currentUser.uid),
         {
@@ -566,18 +620,28 @@ function App() {
         },
         { merge: true }
       );
-
-      setUser(currentUser);
-      setPage("dashboard");
-    } catch (error) {
-      console.error("Google login error:", error);
-      setMessage(error.message || "Google login failed.");
-    } finally {
-      setLoading(false);
+    } catch (profileError) {
+      console.error("Profile saving error:", profileError);
     }
-  }
 
+  } catch (error) {
+    console.error("Google Login Error:", error);
+
+    setMessage(
+      error.code
+        ? `${error.code}: ${error.message}`
+        : "Google login failed. Please try again."
+    );
+  } finally {
+    setLoading(false);
+  }
+}
+
+
+  // Logout
   async function handleLogout() {
+    setLoading(true);
+
     try {
       await signOut(auth);
       setUser(null);
@@ -585,7 +649,10 @@ function App() {
       setSelectedTopic("");
       setPage("home");
     } catch (error) {
-      setMessage(error.message);
+      console.error("Logout error:", error);
+      setMessage(error.message || "Unable to log out.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -626,28 +693,61 @@ function App() {
       return <AuthPage {...authProps} register={false} />;
     }
 
+    const dashboardItems = [
+      {
+        title: "Saved Cases",
+        count: dashboardCounts.savedCases,
+        icon: "📁",
+      },
+      {
+        title: "Legal Reports",
+        count: dashboardCounts.legalReports,
+        icon: "📄",
+      },
+      {
+        title: "Documents",
+        count: 0,
+        icon: "☁️",
+      },
+      {
+        title: "Legal Updates",
+        count: 0,
+        icon: "🔔",
+      },
+    ];
+
     return (
       <>
         <Header {...headerProps} />
+
         <main className="inner-page">
           <span className="section-label">PERSONAL SPACE</span>
+
           <h1>My Dashboard</h1>
+
           <p className="page-description">
             Welcome, {user.displayName || user.email}!
           </p>
 
           <div className="dashboard-grid">
-            {["Saved Cases", "Legal Reports", "Documents", "Legal Updates"].map(
-              (item, index) => (
-                <div className="dashboard-card" key={item}>
-                  <span>{["📁", "📄", "☁️", "🔔"][index]}</span>
-                  <h2>0</h2>
-                  <p>{item}</p>
-                </div>
-              )
-            )}
+            {dashboardItems.map((item) => (
+              <div className="dashboard-card" key={item.title}>
+                <span>{item.icon}</span>
+                <h2>{item.count}</h2>
+                <p>{item.title}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="legal-notice">
+            <strong>Your LawBuddy Activity</strong>
+            <p>
+              Your saved legal questions and generated answers
+              are counted automatically from your account.
+            </p>
           </div>
         </main>
+
         <Footer />
       </>
     );
@@ -658,9 +758,12 @@ function App() {
     return (
       <>
         <Header {...headerProps} />
+
         <main className="inner-page">
           <span className="section-label">LAWBUDDY SERVICES</span>
+
           <h1>Explore Legal Categories</h1>
+
           <p className="page-description">
             Select a category to understand your rights and available procedures.
           </p>
@@ -675,19 +778,22 @@ function App() {
             ))}
           </div>
         </main>
+
         <Footer />
       </>
     );
   }
 
-  // SELECTED CATEGORY AND TOPICS
+  // SELECTED CATEGORY
   if (page === "category") {
     if (!selected) {
       return (
         <>
           <Header {...headerProps} />
+
           <main className="inner-page">
             <h1>Select a Category</h1>
+
             <div className="category-grid">
               {categories.map((category) => (
                 <CategoryCard
@@ -698,6 +804,7 @@ function App() {
               ))}
             </div>
           </main>
+
           <Footer />
         </>
       );
@@ -722,10 +829,13 @@ function App() {
               <h1>{selected.title}</h1>
               <p>{selected.description}</p>
             </div>
+
             <span className="detail-icon">{selected.icon}</span>
           </section>
 
-          <h2 className="topics-heading">Explore Common Problems</h2>
+          <h2 className="topics-heading">
+            Explore Common Problems
+          </h2>
 
           <div className="topic-grid">
             {selected.topics.map((topic) => (
@@ -763,13 +873,14 @@ function App() {
     );
   }
 
-  // DESCRIBE YOUR PROBLEM / LEGAL QUERIES
+  // DESCRIBE YOUR PROBLEM
   if (page === "queries") {
     return (
       <QueriesPage
         selected={selected}
         selectedTopic={selectedTopic}
         goTo={goTo}
+        headerProps={headerProps}
       />
     );
   }
@@ -779,12 +890,15 @@ function App() {
     return (
       <>
         <Header {...headerProps} />
+
         <main className="inner-page">
           <h1>Legal Information</h1>
+
           <p className="page-description">
             Explore everyday legal rules, rights and procedures in simple language.
           </p>
         </main>
+
         <Footer />
       </>
     );
@@ -795,13 +909,16 @@ function App() {
     return (
       <>
         <Header {...headerProps} />
+
         <main className="inner-page">
           <h1>About LawBuddy</h1>
+
           <p className="page-description">
             LawBuddy aims to make everyday legal information understandable
             and accessible across India.
           </p>
         </main>
+
         <Footer />
       </>
     );
@@ -814,12 +931,16 @@ function App() {
 
       <section className="hero">
         <div className="hero-content">
-          <span className="eyebrow">YOUR EVERYDAY LEGAL ASSISTANT</span>
+          <span className="eyebrow">
+            YOUR EVERYDAY LEGAL ASSISTANT
+          </span>
+
           <h1>
             Know the Rules
             <br />
             Before You <span>Break Them.</span>
           </h1>
+
           <p>
             Everyday problems meet clear legal guidance.
             Understand your rights and discover the right next step.
@@ -828,7 +949,11 @@ function App() {
           <div className="hero-search">
             <span>⌕</span>
             <input placeholder="Search your legal problem..." />
-            <button type="button" onClick={() => goTo("explore")}>
+
+            <button
+              type="button"
+              onClick={() => goTo("explore")}
+            >
               Get Help →
             </button>
           </div>
@@ -851,9 +976,15 @@ function App() {
         <section className="section">
           <div className="section-heading">
             <div>
-              <span className="section-label">EXPLORE LAWBUDDY</span>
+              <span className="section-label">
+                EXPLORE LAWBUDDY
+              </span>
+
               <h2>How Can We Help You?</h2>
-              <p>Choose a category to explore your legal questions.</p>
+
+              <p>
+                Choose a category to explore your legal questions.
+              </p>
             </div>
 
             <button
@@ -886,11 +1017,13 @@ function App() {
               <h3>Find Your Problem</h3>
               <p>Choose your everyday legal situation.</p>
             </div>
+
             <div className="step">
               <span>02</span>
               <h3>Understand the Rules</h3>
               <p>Learn about relevant laws and rights.</p>
             </div>
+
             <div className="step">
               <span>03</span>
               <h3>Take the Right Action</h3>
@@ -901,8 +1034,10 @@ function App() {
 
         <section className="trust-section">
           <span className="trust-icon">✓</span>
+
           <div>
             <h3>Reliable Legal Information Matters</h3>
+
             <p>
               LawBuddy aims to explain rules using official sources,
               jurisdiction details and verification dates.
