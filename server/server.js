@@ -209,8 +209,17 @@ IMPORTANT RULES
 `;
 
     // Generate answer with retry handling
-    const response = await generateWithRetry(prompt);
+const geminiStarted = Date.now();
 
+console.log("Gemini generation started:", new Date().toISOString());
+
+const response = await generateWithRetry(prompt);
+
+console.log(
+  "Gemini generation completed in:",
+  ((Date.now() - geminiStarted) / 1000).toFixed(2),
+  "seconds"
+);
     const answer =
       typeof response.text === "function"
         ? response.text()
