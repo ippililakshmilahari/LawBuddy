@@ -8,20 +8,20 @@ const { GoogleGenAI } = require("@google/genai");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Check required environment variable
+// Check API key
 if (!process.env.GEMINI_API_KEY) {
   console.error("ERROR: GEMINI_API_KEY is missing.");
   process.exit(1);
 }
 
-// Gemini configuration
+// Gemini setup
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
 const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
-// Allowed frontend addresses
+// Allowed frontend domains
 const allowedOrigins = [
   "http://localhost:5173",
   "https://law-buddy-i7sq.vercel.app",
@@ -29,11 +29,22 @@ const allowedOrigins = [
   process.env.FRONTEND_URL
 ].filter(Boolean);
 
-// CORS configuration
+// Also allow matching LawBuddy Vercel preview URLs
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+
+  if (allowedOrigins.includes(origin)) {
+    return true;
+  }
+
+  return /^https:\/\/law-buddy(?:-[a-z0-9-]+)?\.vercel\.app$/.test(origin);
+}
+
+// CORS
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (isAllowedOrigin(origin)) {
         return callback(null, true);
       }
 
@@ -43,7 +54,7 @@ app.use(
   })
 );
 
-// IMPORTANT: Parse incoming JSON requests
+// Parse JSON
 app.use(express.json({ limit: "1mb" }));
 
 // Health check
@@ -55,7 +66,7 @@ app.get("/", (req, res) => {
   });
 });
 
-// Check whether Gemini error is temporary
+// Check temporary Gemini errors
 function isTemporaryError(error) {
   const message = String(error.message || error).toUpperCase();
 
@@ -79,42 +90,12 @@ function isTemporaryError(error) {
   );
 }
 
-// Gemini request with automatic retry
-async function generateWithRetry(prompt) {
-  const maxAttempts = 3;
-
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      console.log(`Gemini request: attempt ${attempt}/${maxAttempts}`);
-
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
-        contents: prompt
-      });
-
-      return response;
-
-    } catch (error) {
-      console.error(
-        `Gemini attempt ${attempt} failed:`,
-        error.message
-      );
-
-      if (!isTemporaryError(error) || attempt === maxAttempts) {
-        throw error;
-      }
-
-      const delay = attempt * 2000;
-
-      console.log(`Retrying Gemini in ${delay / 1000} seconds...`);
-
-      await new Promise(resolve => setTimeout(resolve, delay));
-    }
-  }
-}
-
 // Generate legal guidance
 app.post("/api/legal-guidance", async (req, res) => {
+  const requestStarted = Date.now();
+
+  console.log("New legal guidance request received.");
+
   try {
     const { category, topic, question } = req.body || {};
 
@@ -144,33 +125,28 @@ app.post("/api/legal-guidance", async (req, res) => {
 You are LawBuddy, an Indian legal information assistant.
 
 Explain Indian legal information in simple English.
-Be careful, practical and accurate. Do not pretend to be a lawyer.
+Be practical, careful and accurate. Do not pretend to be a lawyer.
 
-USER DETAILS
+CATEGORY: ${category.trim()}
+TOPIC: ${topic.trim()}
+USER'S PROBLEM: ${question.trim()}
 
-Category: ${category.trim()}
-Topic: ${topic.trim()}
-Problem: ${question.trim()}
-
-Write your answer using these headings:
+Use these headings:
 
 ## 1. Understanding Your Problem
-Explain the user's issue in simple words.
+Explain the issue simply.
 
 ## 2. Relevant Indian Law and Guidelines
-Mention only laws and rules you are reasonably confident apply.
-Do not invent legal sections, fines, penalties, deadlines or rules.
+Mention only laws you are reasonably confident apply.
+Never invent legal sections, fines, penalties or deadlines.
 
 ## 3. What You Should Do
-Give practical numbered steps.
-Explain what documents or evidence the user should preserve
-and which authority may be relevant.
+Give clear numbered steps.
+Mention useful documents and relevant authorities.
 
 ## 4. Official Government and Regulatory Resources
-Provide only official links you are confident are genuine.
-Never invent URLs, phone numbers, complaint IDs or contact details.
-If you cannot confidently provide a link, tell the user to find
-the relevant authority through its official government website.
+Provide only genuine official links you are confident about.
+Never invent URLs, phone numbers or contact details.
 
 ## 5. Legal Verification Status
 Display exactly:
@@ -178,48 +154,50 @@ Display exactly:
 Status: NOT_INDEPENDENTLY_VERIFIED
 Last verified: Not yet independently verified
 
-Explain that this answer has not been independently checked
+Explain that the answer has not been independently checked
 against the latest official sources.
 
 ## 6. Important Disclaimer
-Explain that this is general educational information,
-not formal legal advice.
+This is general educational information, not formal legal advice.
 
-IMPORTANT RULES
+IMPORTANT ACCURACY RULES:
 
 1. Never guarantee refunds, compensation or legal outcomes.
-2. For traffic fines, do not state a fine amount unless the
-   applicable state, jurisdiction and current official rule
-   have been independently verified.
-3. For banking disputes, do not invent current RBI timelines
-   or customer-liability limits.
-4. Explain that customer liability for unauthorized transactions
+2. Do not give traffic fine amounts without current official verification
+   of the applicable jurisdiction and rule.
+3. Do not invent RBI timelines or customer-liability limits.
+4. Explain that liability for unauthorized banking transactions
    depends on applicable RBI directions and the facts.
 5. Distinguish provisional credit from final complaint resolution.
-6. Never ask for OTPs, passwords, PINs, CVV numbers or other
-   confidential payment credentials.
-7. If facts are missing, clearly explain what the user needs
-   to confirm.
-8. Do not claim that you checked official sources.
+6. Never request OTPs, passwords, PINs or CVV numbers.
+7. Explain what facts the user needs to confirm if information is missing.
+8. Never claim that you checked official sources when you did not.
 9. Prefer official government and regulatory resources.
-10. Keep the answer clear, organized and useful to an ordinary
-    Indian citizen.
-11. Do not make up legal provisions or procedures.
-12. Accuracy is more important than sounding confident.
+10. Do not invent legal provisions or procedures.
+11. Accuracy is more important than sounding confident.
+12. Keep the answer clear and useful to an ordinary Indian citizen.
 `;
 
-    // Generate answer with retry handling
-const geminiStarted = Date.now();
+    // One Gemini request; no additional application-level retries
+    const geminiStarted = Date.now();
 
-console.log("Gemini generation started:", new Date().toISOString());
+    console.log("Gemini generation started:", new Date().toISOString());
 
-const response = await generateWithRetry(prompt);
+    const response = await ai.models.generateContent({
+      model: MODEL_NAME,
+      contents: prompt,
+      config: {
+        temperature: 0.2,
+        maxOutputTokens: 1200
+      }
+    });
 
-console.log(
-  "Gemini generation completed in:",
-  ((Date.now() - geminiStarted) / 1000).toFixed(2),
-  "seconds"
-);
+    console.log(
+      "Gemini generation completed in:",
+      ((Date.now() - geminiStarted) / 1000).toFixed(2),
+      "seconds"
+    );
+
     const answer =
       typeof response.text === "function"
         ? response.text()
@@ -229,7 +207,12 @@ console.log(
       throw new Error("Gemini returned an empty response.");
     }
 
-    // Send answer to frontend
+    console.log(
+      "Total backend request time:",
+      ((Date.now() - requestStarted) / 1000).toFixed(2),
+      "seconds"
+    );
+
     return res.status(200).json({
       success: true,
       answer: answer.trim(),
@@ -241,11 +224,16 @@ console.log(
   } catch (error) {
     console.error("LawBuddy AI Error:", error.message);
 
-    // Temporary Gemini availability issue
+    console.log(
+      "Failed request time:",
+      ((Date.now() - requestStarted) / 1000).toFixed(2),
+      "seconds"
+    );
+
     if (isTemporaryError(error)) {
       return res.status(503).json({
         success: false,
-        message: "LawBuddy AI is temporarily busy. Please try again in a few moments."
+        message: "LawBuddy AI is temporarily busy. Please try again shortly."
       });
     }
 
@@ -256,7 +244,7 @@ console.log(
   }
 });
 
-// Handle unknown routes
+// Unknown routes
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -264,7 +252,7 @@ app.use((req, res) => {
   });
 });
 
-// General error handler
+// Error handler
 app.use((error, req, res, next) => {
   console.error("Server Error:", error.message);
 
@@ -279,7 +267,7 @@ app.use((error, req, res, next) => {
   });
 });
 
-// Start server
+// Start backend
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`LawBuddy AI server running on port ${PORT}`);
   console.log(`Active Gemini model: ${MODEL_NAME}`);
