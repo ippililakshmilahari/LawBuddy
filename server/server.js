@@ -22,11 +22,14 @@ const ai = new GoogleGenAI({
 const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 // Allowed frontend addresses
+
 const allowedOrigins = [
   "http://localhost:5173",
   "https://law-buddy-i7sq.vercel.app",
+  "https://law-buddy-zeta.vercel.app",
   process.env.FRONTEND_URL
 ].filter(Boolean);
+
 
 // Middleware
 app.use(
