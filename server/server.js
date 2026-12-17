@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 5000;
 
 // Check required environment variable
 if (!process.env.GEMINI_API_KEY) {
-  console.error("ERROR: GEMINI_API_KEY is missing from environment variables.");
+  console.error("ERROR: GEMINI_API_KEY is missing.");
   process.exit(1);
 }
 
@@ -22,7 +22,6 @@ const ai = new GoogleGenAI({
 const MODEL_NAME = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 // Allowed frontend addresses
-
 const allowedOrigins = [
   "http://localhost:5173",
   "https://law-buddy-i7sq.vercel.app",
@@ -30,7 +29,7 @@ const allowedOrigins = [
   process.env.FRONTEND_URL
 ].filter(Boolean);
 
-
+// CORS configuration
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -44,6 +43,9 @@ app.use(
   })
 );
 
+// IMPORTANT: Parse incoming JSON requests
+app.use(express.json({ limit: "1mb" }));
+
 // Health check
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -52,6 +54,64 @@ app.get("/", (req, res) => {
     model: MODEL_NAME
   });
 });
+
+// Check whether Gemini error is temporary
+function isTemporaryError(error) {
+  const message = String(error.message || error).toUpperCase();
+
+  const status = String(
+    error.status ||
+    error.code ||
+    error.error?.code ||
+    ""
+  );
+
+  return (
+    status === "503" ||
+    status === "429" ||
+    status === "500" ||
+    message.includes("503") ||
+    message.includes("UNAVAILABLE") ||
+    message.includes("HIGH DEMAND") ||
+    message.includes("RESOURCE_EXHAUSTED") ||
+    message.includes("429") ||
+    message.includes("INTERNAL")
+  );
+}
+
+// Gemini request with automatic retry
+async function generateWithRetry(prompt) {
+  const maxAttempts = 3;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      console.log(`Gemini request: attempt ${attempt}/${maxAttempts}`);
+
+      const response = await ai.models.generateContent({
+        model: MODEL_NAME,
+        contents: prompt
+      });
+
+      return response;
+
+    } catch (error) {
+      console.error(
+        `Gemini attempt ${attempt} failed:`,
+        error.message
+      );
+
+      if (!isTemporaryError(error) || attempt === maxAttempts) {
+        throw error;
+      }
+
+      const delay = attempt * 2000;
+
+      console.log(`Retrying Gemini in ${delay / 1000} seconds...`);
+
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+}
 
 // Generate legal guidance
 app.post("/api/legal-guidance", async (req, res) => {
@@ -148,11 +208,8 @@ IMPORTANT RULES
 12. Accuracy is more important than sounding confident.
 `;
 
-    // Ask Gemini to generate guidance
-    const response = await ai.models.generateContent({
-      model: MODEL_NAME,
-      contents: prompt
-    });
+    // Generate answer with retry handling
+    const response = await generateWithRetry(prompt);
 
     const answer =
       typeof response.text === "function"
@@ -163,7 +220,7 @@ IMPORTANT RULES
       throw new Error("Gemini returned an empty response.");
     }
 
-    // Send guidance to frontend
+    // Send answer to frontend
     return res.status(200).json({
       success: true,
       answer: answer.trim(),
@@ -174,6 +231,14 @@ IMPORTANT RULES
 
   } catch (error) {
     console.error("LawBuddy AI Error:", error.message);
+
+    // Temporary Gemini availability issue
+    if (isTemporaryError(error)) {
+      return res.status(503).json({
+        success: false,
+        message: "LawBuddy AI is temporarily busy. Please try again in a few moments."
+      });
+    }
 
     return res.status(500).json({
       success: false,
@@ -194,9 +259,14 @@ app.use((req, res) => {
 app.use((error, req, res, next) => {
   console.error("Server Error:", error.message);
 
-  res.status(500).json({
+  const isCorsError =
+    error.message === "Origin not allowed by CORS";
+
+  res.status(isCorsError ? 403 : 500).json({
     success: false,
-    message: "A server error occurred."
+    message: isCorsError
+      ? "This website is not authorized to access LawBuddy AI."
+      : "A server error occurred."
   });
 });
 
