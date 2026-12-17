@@ -31,21 +31,18 @@ const allowedOrigins = [
 ].filter(Boolean);
 
 
-// Middleware
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow tools such as Postman that do not send an Origin header
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
 
+      console.error("Blocked frontend origin:", origin);
       return callback(new Error("Origin not allowed by CORS"));
     }
   })
 );
-
-app.use(express.json({ limit: "1mb" }));
 
 // Health check
 app.get("/", (req, res) => {
