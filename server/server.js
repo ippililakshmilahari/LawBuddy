@@ -29,7 +29,7 @@ const allowedOrigins = [
   process.env.FRONTEND_URL
 ].filter(Boolean);
 
-// Also allow matching LawBuddy Vercel preview URLs
+// Allow matching LawBuddy Vercel preview URLs
 function isAllowedOrigin(origin) {
   if (!origin) return true;
 
@@ -121,9 +121,9 @@ app.post("/api/legal-guidance", async (req, res) => {
       });
     }
 
+    // Concise prompt with legal accuracy safeguards
     const prompt = `
 You are LawBuddy, an Indian legal information assistant.
-
 Explain Indian legal information in simple English.
 Be practical, careful and accurate. Do not pretend to be a lawyer.
 
@@ -131,10 +131,10 @@ CATEGORY: ${category.trim()}
 TOPIC: ${topic.trim()}
 USER'S PROBLEM: ${question.trim()}
 
-Use these headings:
+Give a concise, useful answer using these headings:
 
 ## 1. Understanding Your Problem
-Explain the issue simply.
+Explain the user's issue simply.
 
 ## 2. Relevant Indian Law and Guidelines
 Mention only laws you are reasonably confident apply.
@@ -166,19 +166,18 @@ IMPORTANT ACCURACY RULES:
 2. Do not give traffic fine amounts without current official verification
    of the applicable jurisdiction and rule.
 3. Do not invent RBI timelines or customer-liability limits.
-4. Explain that liability for unauthorized banking transactions
-   depends on applicable RBI directions and the facts.
+4. Explain that unauthorized banking transaction liability depends
+   on applicable RBI directions and the facts.
 5. Distinguish provisional credit from final complaint resolution.
 6. Never request OTPs, passwords, PINs or CVV numbers.
 7. Explain what facts the user needs to confirm if information is missing.
-8. Never claim that you checked official sources when you did not.
+8. Never claim that official sources were checked when they were not.
 9. Prefer official government and regulatory resources.
-10. Do not invent legal provisions or procedures.
-11. Accuracy is more important than sounding confident.
-12. Keep the answer clear and useful to an ordinary Indian citizen.
+10. Accuracy is more important than sounding confident.
+11. Keep the answer clear, concise and useful to an ordinary Indian citizen.
 `;
 
-    // One Gemini request; no additional application-level retries
+    // One Gemini request, without application-level retries
     const geminiStarted = Date.now();
 
     console.log("Gemini generation started:", new Date().toISOString());
@@ -188,15 +187,14 @@ IMPORTANT ACCURACY RULES:
       contents: prompt,
       config: {
         temperature: 0.2,
-        maxOutputTokens: 1200
+        maxOutputTokens: 1000
       }
     });
 
-    console.log(
-      "Gemini generation completed in:",
-      ((Date.now() - geminiStarted) / 1000).toFixed(2),
-      "seconds"
-    );
+    const geminiTime =
+      ((Date.now() - geminiStarted) / 1000).toFixed(2);
+
+    console.log("Gemini generation completed in:", geminiTime, "seconds");
 
     const answer =
       typeof response.text === "function"
@@ -207,11 +205,10 @@ IMPORTANT ACCURACY RULES:
       throw new Error("Gemini returned an empty response.");
     }
 
-    console.log(
-      "Total backend request time:",
-      ((Date.now() - requestStarted) / 1000).toFixed(2),
-      "seconds"
-    );
+    const totalTime =
+      ((Date.now() - requestStarted) / 1000).toFixed(2);
+
+    console.log("Total backend request time:", totalTime, "seconds");
 
     return res.status(200).json({
       success: true,
@@ -224,11 +221,10 @@ IMPORTANT ACCURACY RULES:
   } catch (error) {
     console.error("LawBuddy AI Error:", error.message);
 
-    console.log(
-      "Failed request time:",
-      ((Date.now() - requestStarted) / 1000).toFixed(2),
-      "seconds"
-    );
+    const failedTime =
+      ((Date.now() - requestStarted) / 1000).toFixed(2);
+
+    console.log("Failed request time:", failedTime, "seconds");
 
     if (isTemporaryError(error)) {
       return res.status(503).json({

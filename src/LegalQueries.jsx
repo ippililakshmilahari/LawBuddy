@@ -128,33 +128,50 @@ function LegalQueries({
     setLoading(true);
     setMessage("");
 
-    try {
-      const response = await fetch(
-        "https://lawbuddy-aqwj.onrender.com/api/legal-guidance",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            category,
-            topic,
-            question: description.trim(),
-          }),
-        }
-      );
+try {
+  const requestStarted = Date.now();
 
-      const data = await response.json();
+  console.log("LawBuddy: Sending request to Gemini...");
 
-      if (!response.ok) {
-        throw new Error(
-          data.error || "Unable to generate legal guidance."
-        );
-      }
+  const response = await fetch(
+    "https://lawbuddy-aqwj.onrender.com/api/legal-guidance",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        category,
+        topic,
+        question: description.trim(),
+      }),
+    }
+  );
 
-      if (!data.answer) {
-        throw new Error("No answer received from Gemini.");
-      }
+  console.log(
+    "LawBuddy: Backend response received in",
+    ((Date.now() - requestStarted) / 1000).toFixed(2),
+    "seconds"
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || data.error ||
+      "Unable to generate legal guidance. Please try again."
+    );
+  }
+
+  if (!data.answer) {
+    throw new Error("No answer received from Gemini.");
+  }
+
+  console.log(
+    "LawBuddy: Answer received successfully."
+  );
+
+  // Continue with your existing Firestore saving code below.
 
       const savedQuery = await addDoc(
         collection(db, "legalQueries"),
